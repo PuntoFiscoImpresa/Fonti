@@ -72,10 +72,10 @@ footer p{margin:0}
 </main>
 <script src="lib/fuse.min.js"></script>
 <script>
-/* Per aggiungere un post: nuova riga in questo elenco, formato {d: data AAAA-MM-GG, t: titolo, e: ente, s: dettaglio della fonte, u: link ufficiale, k: tipo}. L'ordine non conta: la pagina ordina per data. */
+/* Per aggiungere un post: nuova riga in questo elenco, formato {d: data AAAA-MM-GG, t: titolo, e: ente, s: dettaglio della fonte, u: link ufficiale, k: tipo}. Facoltativo h: data e ora di pubblicazione (es. 2026-12-06T21:00:00+01:00): il post compare in bacheca solo da quel momento. L'ordine non conta: la pagina ordina per data. */
 const POSTS=[
-  {"d": "2026-12-07", "t": "Regione Siciliana 2026: 4 milioni di euro per l'intelligenza artificiale nelle imprese", "e": "Regione Siciliana", "s": "D.D.G. n. 1571/2026, Dipartimento Finanze e Credito; domande non ancora aperte", "u": "https://regione.sicilia.it/index%2Ephp/system/files/2026-12/D.D.G.%20n.%201571%20dell%27%2001.12.2026.pdf", "k": "Bando"},
-  {"d": "2026-12-06", "t": "Marchi+ 2026: sportello chiuso dal 4 dicembre per esaurimento fondi", "e": "MIMIT", "s": "decreto direttoriale del 3 dicembre 2026", "u": "https://www.mimit.gov.it/it/incentivi/marchi-2026", "k": "Bando"},
+  {"d": "2026-12-07", "t": "Regione Siciliana 2026: 4 milioni di euro per l'intelligenza artificiale nelle imprese", "e": "Regione Siciliana", "s": "D.D.G. n. 1571/2026, Dipartimento Finanze e Credito; domande non ancora aperte", "u": "https://regione.sicilia.it/index%2Ephp/system/files/2026-12/D.D.G.%20n.%201571%20dell%27%2001.12.2026.pdf", "k": "Bando", "h": "2026-12-07T21:00:00+01:00"},
+  {"d": "2026-12-06", "t": "Marchi+ 2026: sportello chiuso dal 4 dicembre per esaurimento fondi", "e": "MIMIT", "s": "decreto direttoriale del 3 dicembre 2026", "u": "https://www.mimit.gov.it/it/incentivi/marchi-2026", "k": "Bando", "h": "2026-12-06T21:00:00+01:00"},
   {"d": "2026-12-05", "t": "Partita IVA online 2026: dal 2 dicembre il servizio per l'apertura", "e": "Agenzia delle Entrate", "s": "comunicato stampa del 3 dicembre 2026 e provvedimento prot. n. 322727 del 5 novembre 2026", "u": "https://www.agenziaentrate.gov.it/portale/-/la-partita-iva-si-apre-online.-al-via-il-nuovo-servizio-per-chi-avvia-un-attivit%C3%A0-artistica-o-professionale", "k": "Novità"},
   {"d": "2026-12-03", "t": "Dicembre 2026: le scadenze fiscali da segnare", "e": "Agenzia delle Entrate", "s": "voce «Le scadenze fiscali del mese di dicembre», 26 novembre 2026", "u": "https://www.agenziaentrate.gov.it/portale/agenzia/agenzia-comunica/novita/aggiornamenti-del-sito", "k": "Scadenza"},
   {"d": "2026-12-01", "t": "Grano siciliano: avviso regionale da 50 milioni di euro", "e": "Regione Siciliana", "s": "decreto e avviso, pubblicati il 25 novembre 2026", "u": "https://www.regione.sicilia.it/la-regione-informa/attuazione-agli-interventi-previsti-dall-art-25-disposizioni-sostegno-comparto-cerealicolo-legge-28-ottobre-2026-n-33", "k": "Bando"}
@@ -83,7 +83,7 @@ const POSTS=[
 const fmt=d=>{const [y,m,g]=d.split('-').map(Number);return new Date(y,m-1,g).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})};
 const meseLabel=k=>{const [y,m]=k.split('-').map(Number);const s=new Date(y,m-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)};
 
-const items=POSTS.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(p=>({...p,dl:fmt(p.d)}));
+const adesso=new Date();const items=POSTS.filter(p=>!p.h||new Date(p.h)<=adesso).sort((a,b)=>b.d.localeCompare(a.d)).map(p=>({...p,dl:fmt(p.d)}));
 const fuse=new Fuse(items,{keys:[{name:'t',weight:3},{name:'e',weight:1.5},{name:'k',weight:1.5},{name:'dl',weight:1},{name:'s',weight:.5}],threshold:.35,ignoreLocation:true});
 const out=document.getElementById('out'),more=document.getElementById('more'),qi=document.getElementById('q'),info=document.getElementById('info');
 let shown=8;
